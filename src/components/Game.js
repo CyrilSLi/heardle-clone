@@ -178,6 +178,7 @@ export default function Game(props){
         function loadTimeBar() {
             if (songSeconds === 100){
                 setTimeout(() => {
+                    song.pause()
                     setBtnSrc("play_btn.png")
                     setLoadSeconds("00")
                 }, 100)
@@ -195,6 +196,7 @@ export default function Game(props){
                     }
                     if (secs >= songSeconds/1000){
                         clearInterval(interval.current)
+                        song.pause()
                         interval.current = null
                         setBtnSrc("play_btn.png")
                     }
@@ -209,9 +211,6 @@ export default function Game(props){
             playPromise.then(function() {
                 setBtnSrc("pause_btn.png")
                 loadTimeBar()
-                setTimeout(() => { 
-                    song.pause(); 
-                }, songSeconds);
             })
             .catch(error => {
                 console.log(error)
