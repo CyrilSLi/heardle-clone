@@ -26,3 +26,8 @@ yarn-error.log*
 # vscode
 ./history
 ./vscode
+
+# songs
+public/songs/*
+!public/songs/.gitkeep
+src/assets/songs.json

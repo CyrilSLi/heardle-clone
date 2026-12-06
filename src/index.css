@@ -3,11 +3,6 @@
     src: local('Circular'), url(./fonts/Circular.otf) format('truetype');
 }
 
-@font-face {
-    font-family: 'CircularLight';
-    src: local('CircularLight'), url(./fonts/CircularLight.otf) format('truetype');
-}
-
 html {
     background-color: #121212;
     font-family: Circular;
@@ -23,7 +18,6 @@ footer {
     bottom: 0;
     width: 100%;
     height: 4vh;
-    background-color: #1f1e1e;
 }
 
 .header {
@@ -44,10 +38,6 @@ footer {
     margin: 0;
 }
 
-.header > img {
-    cursor: pointer;
-}
-
 .game-guess-title {
     position: relative;
     display: flex;
@@ -64,7 +54,9 @@ footer {
     background-color: #121212;
     border: 1px solid #888888;
     padding: 0 2vh 0 2vh;
-    color: #888888;
+    color: white;
+    font-family: Circular;
+    font-size: 2vh;
     font-weight: bold;
     outline: none;
     background-repeat: no-repeat;
@@ -152,6 +144,10 @@ footer {
     margin-top: 1vh;
 }
 
+.game-time-play > p {
+    font-size: 2.5vh;
+}
+
 .game-play-btn {
     cursor: pointer;
 }
@@ -164,10 +160,13 @@ footer {
 
 .game-buttons > button {
     border-radius: 5vh;
-    width: 10vw;
     height: 8vh;
     font-weight: bold;
     cursor: pointer;
+    font-family: Circular;
+    font-size: 2vh;
+    padding: 0 2vh 0 2vh;
+    white-space: nowrap;
 }
 
 .skip-btn {
@@ -217,12 +216,13 @@ footer {
     padding-bottom: 5px;
     line-height: 4vh;
     cursor: pointer;
-    font-family: CircularLight;
+    font-family: Circular;
     max-height: 4vh;
 }
 
 mark {
-    background: #888888;
+    background: #666600;
+    color: white;
     padding: 2px 0 2px 0;
 }
 
@@ -252,13 +252,14 @@ mark {
     margin-bottom: 0.5vh;
 }
 
-.result-text {
+.result-text, .result-comment {
     color: #888888;
+    font-size: 2vh;
     margin: 0;
     text-align: center;
 }
 
-.result-desc {
+.result-desc, .result-song-title {
     text-align: center;
     margin-top: 6vh;
     font-size: 4vh;
@@ -271,17 +272,17 @@ mark {
 
 .result-boxes {
     display: flex;
-    gap: 5px;
+    gap: 20px;
 }
 
 .result-box {
     background-color: white;
-    width: 1vw;
-    height: 1.5px;
+    width: 50px;
+    height: 10px;
 }
 
 .result-box.correct {
-    background-color: #014a2f;
+    background-color: #24f053;
 }
 
 .result-box.wrong {
@@ -292,224 +293,9 @@ mark {
     background-color: #888888;
 }
 
-.listen-deezer-btn {
+.reload-btn {
     color: black;
     border: none;
     background-color: #24f053;
     height: 6vh;
-}
-
-.result-share {
-    color: #36b536;
-    font-size: 2vh;
-    margin: 4vh; 
-    cursor: pointer;
-}
-
-.next-heardle-timer {
-    position: absolute;
-    bottom: 5vh;
-    font-family: CircularLight;
-}
-
-.modal {
-    position: fixed;
-    top: 25%;
-    left: 50%;
-    right: auto;
-    bottom: auto;
-    margin-right: -50%;
-    transform: translate(-50%, -25%);
-    width: 37vw;
-    background: #1F1E1E;
-    border: 1px solid #888888;
-    font-family: Helvetica;
-    font-size: 3vh;
-    visibility: visible;
-    z-index: 500;
-    text-align: center;
-    padding: 2vh;
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 3vh 0 3vh;
-}
-
-.modal-title {
-    flex: 1;
-    text-align: center;
-    font-size: 3.5vh;
-}
-
-.new-line {
-    white-space: pre-line;
-}
-
-.modal-close {
-    font-size: 14px;
-    border: none;
-    cursor: pointer;
-}
-
-.modal-stats-table {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 3vw 0 3vw;
-}
-
-.modal-stats-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.modal-stats-stack > p {
-    font-size: 2vh;
-    color: white;
-}
-
-.modal-stats-stack > p.day {
-    color: #888888;
-}
-
-.modal-stats-stack > img {
-    display: flex;
-    align-items: center;
-}
-
-.modal-stats-result {
-    height: 20vh;
-    width: 2vw;
-    margin-bottom: 2vh;
-}
-
-.modal-stats-result.correct {
-    background-color: green;
-}
-
-.modal-stats-result.wrong {
-    background-color: red;
-}
-
-.modal-stats-table-subtitle {
-    font-size: 2vh;
-    color: #888888;
-    margin: 0;
-    padding-bottom: 3vh;
-}
-
-.modal-stats-footer {
-    display: flex;
-    justify-content: space-between;
-    border-top: 1px solid #888888;
-    padding: 2vh 2vw 0 2vw;
-}
-
-.modal-stats-div {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.modal-stats-div * {
-    margin: 0;
-}
-
-.modal-stats-num {
-    font-size: 3.5vh;
-    font-weight: bold;
-}
-
-.modal-stats-title {
-    color: #888888;
-    font-size: 2vh;
-}
-
-.modal-how-to {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.modal-how-to-line {
-    display: flex;
-    align-items: center;
-    height: 10vh;
-    gap: 2vh;
-    text-align: left;
-}
-
-.modal-play-btn {
-    flex: 1;
-    text-align: center;
-}
-
-@media only screen and (max-width: 850px) {
-    .game-guess-title > input {
-        width: 80vw;
-    }
-    
-    .game-buttons > button {
-        width: 28vw;
-    }
-
-    .result-album-cover {
-        width: 100px;
-        height: 100px;
-    }
-
-    .result-song-title {
-        font-size: 4vh;
-    }
-
-    .result-text {
-        font-size: 2.5vh;
-    }
-
-    .modal {
-        font-size: 1.5vh;
-        width: 70vw;
-    }
-    
-    .modal-title {
-        font-size: 4vh;
-    }
-
-    .modal-stats-stack > p {
-        font-size: 3vh;
-    }
-
-    .modal-stats-table-subtitle {
-        font-size: 3vh;
-    }
-
-    .modal-about {
-        font-size: 2.5vh;
-    }
-
-    .modal-how-to {
-        font-size: 2.5vh;
-    }
-
-    .modal-how-to-icon {
-        height: 25px;
-        width: 25px;
-    }
-
-    .modal-stats-num {
-        font-size: 2.5vh;
-    }
-    
-    .modal-stats-title {
-        font-size: 1.5vh;
-    }
-
-    .modal-stats-result {
-        height: 10vh;
-        width: 2vw;
-        margin-bottom: 2vh;
-    }
 }

@@ -1,17 +1,14 @@
 import React from "react"
-import MidnightTimer from "./MidnightTimer"
 
 export default function Result(props){
 
     var todaysSong = props.todaysSong
-    const interval = React.useRef(null)
-    const song = React.useMemo(() => new Audio(todaysSong.preview), [todaysSong.preview]);
     const [btnSrc, setBtnSrc] = React.useState("play_btn.png")
 
     var seconds = props.songSeconds / 1000
     var second_word = seconds === 1 ? "second" : "seconds"
     var result_description = "Unlucky!"
-    var result_comment = `You didn't get today's Heardle. \n Better luck tomorrow!`
+    var result_comment = `You didn't get this Heardle. \n Better luck tomorrow!`
 
     var result_box_class = ["", "", "", "", "", ""]
 
@@ -29,46 +26,32 @@ export default function Result(props){
 
     if (props.isSuccessfulGuess){
         result_description = "A virtuoso performance!"
-        result_comment = `You got today's Heardle within ${seconds} ${second_word}`
+        result_comment = `You got this Heardle within ${seconds} ${second_word}`
         result_box_class[props.numSkips] = "correct"
     }
 
-    function openDeezer(){
-        window.open("https://www.deezer.com", "_blank")
-    }
-
-    function openFacebook(){
-        window.open("https://www.facebook.com", "_blank")
-    }
+    const [previewSong, setPreviewSong] = React.useState(null);
 
     function playPreview(){
-        // const song = new Audio(todaysSong.preview);   
-        console.log(todaysSong, song.paused)
-        
-        if (!song.paused){
-            song.pause()
-            song.currentTime = 0
-            setBtnSrc("play_btn.png")
-            clearInterval(interval.current)
-            interval.current = null
-            return
-        }
+        if (previewSong){
+            if (previewSong.paused){
+                previewSong.play()
+                setBtnSrc("pause_btn.png")
+            } else {
+                previewSong.pause()
+                setBtnSrc("play_btn.png")
+            }
+        } else {
+            const song = new Audio(`${process.env.PUBLIC_URL}/songs/${encodeURIComponent(props.todaysSong.title_short)}.mp3`);
+            setPreviewSong(song);
 
-        song.pause()
-        song.currentTime = 0
-
-        var playPromise = song.play()
-
-        if (playPromise !== undefined){
-            playPromise.then(function() {
+            song.play().then(function() {
                 setBtnSrc("pause_btn.png")
                 setTimeout(() => { 
                     song.pause(); 
+                    song.currentTime = 0;
                     setBtnSrc("play_btn.png")
-                }, todaysSong.duration * 100);
-            })
-            .catch(error => {
-                console.log(error)
+                }, 15000);
             })
         }
     }
@@ -77,16 +60,9 @@ export default function Result(props){
         <div>
             <div className="result-screen">
                 <div className="result-song">
-                    <img 
-                        src={(`${todaysSong.album.cover}`)} 
-                        alt="result album cover" 
-                        width="150" 
-                        height="150" 
-                        className="result-album-cover"
-                    />
 
                     <h2 className="result-song-title">{todaysSong.title_short}</h2>
-                    <p className="result-text">{todaysSong.artist.name}</p>
+                    <p className="result-text">{todaysSong.artist}</p>
                 </div>
 
                 <h2 className="result-desc">{result_description}</h2>
@@ -111,12 +87,8 @@ export default function Result(props){
                     onClick={playPreview}
                 />
                 <div className="game-buttons">
-                    <button className="listen-deezer-btn" onClick={openDeezer}>Listen on Deezer</button>
+                    <button className="reload-btn" onClick={() => window.location.reload()}>Play Again</button>
                 </div>
-
-                <p className="result-share" onClick={openFacebook}>Share</p>
-                <MidnightTimer />
-                
             </div>
         </div>
     )

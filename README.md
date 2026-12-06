@@ -1,7 +1,5 @@
 # Heardle App Inspired React Game
 
-![Heardle App Inspired React Game](./src/assets/heardle.png)
-
 ## Overview
 
 This project is an inspired version of the popular "Heardle" app, a music puzzle game where players attempt to guess a song based on a snippet of its music. While not an exact replica, this clone offers a unique twist. Unlike the original game, this version does not refresh daily, providing players with a new song each time they reload the website. Additionally, the stats displayed are predefined and do not update based on gameplay.

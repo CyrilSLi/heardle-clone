@@ -3,13 +3,14 @@ import Mark from "mark.js"
 import Result from "./Result"
 import skippedImg from "../assets/skipped.png"
 import wrongImg from "../assets/wrong.png"
+import songList from "../assets/songs.json"
 
 export default function Game(props){
 
     const [songs, setSongs] = React.useState([])
     const [query, setQuery] = React.useState("")
     const [visibility, setVisibility] = React.useState("hidden")
-    const [songSeconds, setSongSeconds] = React.useState(1000)
+    const [songSeconds, setSongSeconds] = React.useState(100)
     const [numSkips, setNumSkips] = React.useState(0)
     const [isSkipped, setIsSkipped] = React.useState([
         false, false, false, false, false, false
@@ -17,7 +18,7 @@ export default function Game(props){
     const [isWrong, setIsWrong] = React.useState([
         false, false, false, false, false, false
     ])
-    const [skipSeconds, setSkipSeconds] = React.useState(1)
+    const [skipSeconds, setSkipSeconds] = React.useState(0.9)
     const [btnSrc, setBtnSrc] = React.useState("play_btn.png")
     const [loadSeconds, setLoadSeconds] = React.useState("00")
     const [guessTitleBackground, setGuessTitleBackground] = React.useState({
@@ -35,85 +36,39 @@ export default function Game(props){
     const controller = new AbortController()
     const markInstance = new Mark(document.getElementById('grid-layout'));
  
-    const song = React.useMemo(() => new Audio(props.todaysSong.preview), [props.todaysSong.preview]);
+    const songURL = `${process.env.PUBLIC_URL}/songs/${encodeURIComponent(props.todaysSong.title_short)}.mp3`
+    const song = React.useMemo(() => new Audio(songURL), [songURL]);
     const interval = React.useRef(null)
 
-    const options = {
-        method: 'GET',
-        headers: {
-            'content-type': 'application/octet-stream',
-            'X-RapidAPI-Key': process.env.REACT_APP_RAPID_API_KEY,
-            'X-RapidAPI-Host': 'deezerdevs-deezer.p.rapidapi.com'
-        }
-    };
-
     async function getSearchSongs(query, signal) {
+        var songResults = songList.filter(x => x.title_short.toLowerCase().includes(query.toLowerCase()) || x.artist.toLowerCase().includes(query.toLowerCase()))
+        setSongs(songResults)
 
-        async function presentResults(query){
-            return new Promise(async(resolve, reject) => {
+        const container = document.getElementById("grid-layout");
 
-                if (signal?.aborted){
-                    reject(signal.reason)
-                }
-            
-                const apiUrl = `https://deezerdevs-deezer.p.rapidapi.com/search?q=${query}`;
-    
-                try {
-                    const res = await fetch(apiUrl, options);
-                    const data = await res.json()
-        
-                    if (data.data !== undefined){
-                        resolve(data.data)
-                    }
-                    
-                } catch (error) {
-                    reject(error);
-                }
-            })
-        }
+        if (container != null){
 
-        try {
-            const search_results = await presentResults(query)
- 
-            var songResults = []
-            
-            search_results.forEach(x => {
-                if (!songResults.some(e => e.title_short.includes(x.title_short) && e.artist_id === x.artist.id)){
-                    songResults.push({title_short: x.title_short, artist: x.artist.name, artist_id: x.artist.id})
-                }
-            })
-            
-            setSongs(songResults)
-    
-            const container = document.getElementById("grid-layout");
-
-            if (container != null){
-    
-                while (container.firstChild) {
-                    container.removeChild(container.firstChild);
-                }
-    
-                for (var i=0; i<songResults.length; i++){
-                    const div = document.createElement("div");
-                    div.id = "song-" + i
-                    div.className = "grid-layout-song";
-                    var songTitleArtist = songResults[i].title_short + " - " + songResults[i].artist
-                    div.innerText = songTitleArtist
-                    container.appendChild(div);
-                }
-    
-                if (container.firstChild){
-                    setVisibility("visible")
-                }
+            while (container.firstChild) {
+                container.removeChild(container.firstChild);
             }
 
-            markInstance.unmark()
-            markInstance.mark(query)
+            for (var i=0; i<songResults.length; i++){
+                const div = document.createElement("div");
+                div.id = "song-" + i
+                div.className = "grid-layout-song";
+                var songTitleArtist = songResults[i].title_short + " – " + songResults[i].artist
+                div.innerText = songTitleArtist
+                div.addEventListener("click", (e) => document.getElementById("search-input").focus())
+                container.appendChild(div);
+            }
 
-        } catch(e){
-            return
+            if (container.firstChild){
+                setVisibility("visible")
+            }
         }
-        
+
+        markInstance.unmark()
+        markInstance.mark(query)        
     }
 
     // Define debounce function
@@ -159,7 +114,7 @@ export default function Game(props){
 
             var song_id = e.currentTarget.id.split("-")[1]
             if (songs[song_id] != null){
-                var song_title = songs[song_id].title_short + " - " + songs[song_id].artist
+                var song_title = songs[song_id].title_short.trim() + " – " + songs[song_id].artist.trim()
                 setSelectedSong(song_title)
                 document.getElementById("search-input").value = selectedSong
             }
@@ -221,6 +176,13 @@ export default function Game(props){
         song.currentTime = 0
 
         function loadTimeBar() {
+            if (songSeconds === 100){
+                setTimeout(() => {
+                    setBtnSrc("play_btn.png")
+                    setLoadSeconds("00")
+                }, 100)
+                return
+            }
             interval.current = setInterval(time, 1000)
 
             function time(){
@@ -306,31 +268,31 @@ export default function Game(props){
             var newNumSkips = prevNumSkips + 1
 
             if (newNumSkips === 0){
-                setSongSeconds(1000)
-                setSkipSeconds(1)
+                setSongSeconds(100)
+                setSkipSeconds(0.9)
             }
             else if (newNumSkips === 1){
-                setSongSeconds(2000)
+                setSongSeconds(1000)
                 setSkipSeconds(2)
                 elem2.style.width = '100%';
             }
             else if (newNumSkips === 2){
-                setSongSeconds(4000)
+                setSongSeconds(3000)
                 setSkipSeconds(3)
                 elem3.style.width = '100%';
             }
             else if (newNumSkips === 3){
-                setSongSeconds(7000)
-                setSkipSeconds(4)
+                setSongSeconds(6000)
+                setSkipSeconds(3)
                 elem4.style.width = '100%';
             }
             else if (newNumSkips === 4){
-                setSongSeconds(11000)
-                setSkipSeconds(5)
+                setSongSeconds(9000)
+                setSkipSeconds(4)
                 elem5.style.width = '100%';
             }
             else if (newNumSkips === 5){
-                setSongSeconds(16000)
+                setSongSeconds(13000)
                 elem6.style.width = '100%';
             }
 
@@ -339,20 +301,21 @@ export default function Game(props){
     }
 
     function submitAnswer(){
-        var song = document.getElementById("search-input").value
+        var songEl = document.getElementById("search-input").value
 
-        if (song.trim().length === 0){
+        if (songEl.trim().length === 0){
             skipSongSeconds(true)
             return
         }
 
-        var song_title = song.split("-")[0] != null ? song.split("-")[0].trim() : ""
-        var song_artist = song.split("-")[1] != null ? song.split("-")[1].trim() : ""
+        var song_title = songEl.split("–")[0] != null ? songEl.split("–")[0].trim() : ""
+        var song_artist = songEl.split("–")[1] != null ? songEl.split("–")[1].trim() : ""
 
-        var todays_song_title = props.todaysSong.title_short
-        var todays_song_artist = props.todaysSong.artist.name
+        var todays_song_title = props.todaysSong.title_short.trim()
+        var todays_song_artist = props.todaysSong.artist.trim()
 
         if (song_title === todays_song_title && song_artist === todays_song_artist){
+            song.pause()
             setIsGameOver(true)
             setIsSuccessfulGuess(true)
         }
@@ -364,16 +327,6 @@ export default function Game(props){
                 return result;
             })
         }
-    }
-
-    function seeTodaysAnswer(){
-        setIsSkipped( prevIsSkipped => {
-            for (var i=numSkips; i<7; i++){
-                prevIsSkipped[i] = true
-            }
-            return prevIsSkipped;
-        })
-        setIsGameOver(true)
     }
 
     if (!isGameOver){
@@ -420,7 +373,7 @@ export default function Game(props){
                                     height="40" 
                                     onClick={previewSong}
                                 />
-                                <p>0:16</p>
+                                <p>0:{songSeconds === 100 ? "00.1" : String(songSeconds / 1000).padStart(2, "0")}</p>
                             </div>
                             <div className="game-guess-title">
                                 <div 
@@ -433,6 +386,15 @@ export default function Game(props){
                                     type="text" 
                                     placeholder="Know it? Search for the artist / title"
                                     onChange={event => inputChange(event.target.value)}
+                                    onKeyDown={ev => {
+                                        if (ev.key === 'Tab') {
+                                            ev.preventDefault();
+                                            document.getElementById("song-0")?.click()
+                                        } else if (ev.key === 'Enter') {
+                                            ev.preventDefault();
+                                            submitAnswer()
+                                        }
+                                    }}
                                     value={selectedSong !== "" ? selectedSong : query}
                                 />
                             </div>
@@ -442,7 +404,6 @@ export default function Game(props){
                                     </button>
                                 <button className="submit-btn" onClick={submitAnswer}>SUBMIT</button>
                             </div>
-                            <span className="todays-answer-btn" onClick={seeTodaysAnswer}>See today's answer</span>
                         </div>
                     </div>
                 </div>
