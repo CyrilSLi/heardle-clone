@@ -133,7 +133,8 @@ export default function Game(props){
         }
 
         var songElements = document.getElementsByClassName("grid-layout-song");
-        document.getElementById("search-input").addEventListener("click", handleInput)
+        const searchInput = document.getElementById("search-input");
+        searchInput?.addEventListener("click", handleInput)
 
         for (var i=0; i<songElements.length; i++) {
             songElements[i].addEventListener("click", handleSongClick);
@@ -143,7 +144,7 @@ export default function Game(props){
             for (var i=0; i<songElements.length; i++) {
                 songElements[i].removeEventListener("click", handleSongClick);
             }
-            document.getElementById("search-input").removeEventListener('click', handleInput)
+            searchInput?.removeEventListener('click', handleInput)
         }
     }, [query, songs, selectedSong])
 

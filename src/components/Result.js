@@ -8,7 +8,7 @@ export default function Result(props){
     var seconds = props.songSeconds / 1000
     var second_word = seconds === 1 ? "second" : "seconds"
     var result_description = "Unlucky!"
-    var result_comment = `You didn't get this Heardle. \n Better luck tomorrow!`
+    var result_comment = `You didn't get this Heardle.\nBetter luck next time!`
 
     var result_box_class = ["", "", "", "", "", ""]
 
